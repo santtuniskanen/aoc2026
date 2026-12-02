@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
 
 // Input list has 1999 lines. Each number is a line.
 // the list could be read line by line, as the simplest option.
@@ -9,5 +13,22 @@ import "fmt"
 // and value is the number of times it appears.
 
 func main() {
-	fmt.Println("Hello, world!")
+	file, err := os.Open("input.txt")
+	if err != nil {
+		fmt.Printf("failed to open file; %s", err)
+	}
+	defer file.Close()
+	mapOfIDs := make(map[string]int)
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		val, ok := mapOfIDs[scanner.Text()]
+		if ok {
+			mapOfIDs[scanner.Text()] = val + 1
+		} else {
+			mapOfIDs[scanner.Text()] = 0
+		}
+	}
+
+	fmt.Println(mapOfIDs)
 }
