@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
 	"os"
 	"sort"
@@ -17,12 +18,19 @@ import (
 // initially everything is kept in main, only clean up once it grows
 // too large or at the end.
 
+// got this from stackoverflow
 type kv struct {
 	Key   string
 	Value int
 }
 
 func main() {
+	// define flags just so we can get answer for part 1 and 2
+	// easily
+	most := flag.Bool("most", false, "most common ids")
+	least := flag.Bool("least", false, "least common ids")
+	flag.Parse()
+
 	file, err := os.Open("input.txt")
 	if err != nil {
 		fmt.Printf("failed to open file; %s", err)
@@ -56,18 +64,24 @@ func main() {
 		return ss[i].Value > ss[j].Value
 	})
 
-	/*
-	for _, kv := range ss {
-		fmt.Printf("%s, %d\n", kv.Key, kv.Value)
-	}
-	*/
-
 	// when the results are sorted, multiple
 	// the IDs together
-	one, _ := strconv.Atoi(ss[0].Key)
-	two, _ := strconv.Atoi(ss[1].Key)
-	three, _ := strconv.Atoi(ss[2].Key)
+	lenSlice := len(ss)
 
-	fmt.Println(one * two * three)
+	if *most {
+		one, _ := strconv.Atoi(ss[0].Key)
+		two, _ := strconv.Atoi(ss[1].Key)
+		three, _ := strconv.Atoi(ss[2].Key)
+
+		fmt.Println(one * two * three)
+	}
+
+	if *least {
+		one, _ := strconv.Atoi(ss[lenSlice-1].Key)
+		two, _ := strconv.Atoi(ss[lenSlice-2].Key)
+		three, _ := strconv.Atoi(ss[lenSlice-3].Key)
+
+		fmt.Println(one * two * three)
+	}
 
 }
