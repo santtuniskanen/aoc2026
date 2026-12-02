@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"sort"
+	"strconv"
 )
 
 // Input list has 1999 lines. Each number is a line.
@@ -11,6 +13,14 @@ import (
 // then the occurences are added into another data structure.
 // Maybe a map with [int]int, where the key is the ID in the list,
 // and value is the number of times it appears.
+
+// initially everything is kept in main, only clean up once it grows
+// too large or at the end.
+
+type kv struct {
+	Key   string
+	Value int
+}
 
 func main() {
 	file, err := os.Open("input.txt")
@@ -22,13 +32,42 @@ func main() {
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
+		// go through the map each iteration
+		// if the ID doesn't exist in the map,
+		// add it and give it a value of one.
+		//
+		// if it does exist, increment the value
+		// by one.
 		val, ok := mapOfIDs[scanner.Text()]
 		if ok {
 			mapOfIDs[scanner.Text()] = val + 1
 		} else {
-			mapOfIDs[scanner.Text()] = 0
+			mapOfIDs[scanner.Text()] = 1
 		}
 	}
+	// when the file is read, the map should be
+	// sorted somehow.
+	var ss []kv
+	for k, v := range mapOfIDs {
+		ss = append(ss, kv{k, v})
+	}
 
-	fmt.Println(mapOfIDs)
+	sort.Slice(ss, func(i, j int) bool {
+		return ss[i].Value > ss[j].Value
+	})
+
+	/*
+	for _, kv := range ss {
+		fmt.Printf("%s, %d\n", kv.Key, kv.Value)
+	}
+	*/
+
+	// when the results are sorted, multiple
+	// the IDs together
+	one, _ := strconv.Atoi(ss[0].Key)
+	two, _ := strconv.Atoi(ss[1].Key)
+	three, _ := strconv.Atoi(ss[2].Key)
+
+	fmt.Println(one * two * three)
+
 }
